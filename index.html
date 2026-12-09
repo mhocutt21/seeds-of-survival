@@ -1,0 +1,243 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seeds of Survival</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <main id="game-container">
+
+        <section id="title-screen">
+            <h1>SEEDS OF SURVIVAL</h1>
+            <p class="subtitle">A Cherokee Heirloom Seed Adventure</p>
+
+            <canvas id="farm" width="320" height="160"></canvas>
+
+            <div class="menu">
+                <button id="start-button">1. Start Game</button>
+                <button id="instructions-button">2. How to Play</button>
+                <button id="about-button">3. About the Game</button>
+            </div>
+
+            <p class="footer">Created by Macie Hocutt</p>
+        </section>
+
+        
+<section id="game-screen" hidden>
+
+    <h2>YOUR JOURNEY BEGINS</h2>
+
+    <div class="story-box">
+        <p>You are responsible for a garden dedicated to preserving Cherokee heirloom seeds.</p>
+
+        <p>Your mission is to grow, harvest, and preserve traditional crops so they can be passed down to future generations.</p>
+
+        <p>Weather, pests, limited resources, and cross-pollination may threaten your harvest. Choose wisely.</p>
+    </div>
+
+    <h3>YOUR STARTING SUPPLIES</h3>
+
+    <div class="stats-grid">
+
+        <div class="stat">
+            <span>Funds</span>
+            <strong>$100</strong>
+        </div>
+
+        <div class="stat">
+            <span>Water</span>
+            <strong>100 gal</strong>
+        </div>
+
+        <div class="stat">
+            <span>Seeds</span>
+            <strong>30</strong>
+        </div>
+
+        <div class="stat">
+            <span>Garden Plots</span>
+            <strong>3</strong>
+        </div>
+
+    </div>
+
+    <div class="menu">
+        <button id="begin-button">1. Begin Growing Season</button>
+        <button id="learn-button">2. Learn About Your Seeds</button>
+        <button id="back-button">3. Return to Main Menu</button>
+    </div>
+
+</section>
+
+<section id="seed-screen" hidden>
+
+    <h2>YOUR HEIRLOOM SEEDS</h2>
+
+    <p class="description">
+        Each variety has a unique place in Cherokee agricultural heritage.
+    </p>
+
+    <div class="seed-card">
+        <h3>WHITE EAGLE CORN</h3>
+        <canvas id="corn-icon" width="48" height="48"></canvas>
+        <p>A traditional Cherokee heirloom corn with blue and white kernels.</p>
+        <p class="seed-count">Available: 10 seeds</p>
+    </div>
+
+    <div class="seed-card">
+        <h3>TRAIL OF TEARS BEANS</h3>
+        <canvas id="bean-icon" width="48" height="48"></canvas>
+        <p>A traditional climbing bean associated with Cherokee agricultural history.</p>
+        <p class="seed-count">Available: 10 seeds</p>
+    </div>
+
+    <div class="seed-card">
+        <h3>CHEROKEE DIPPER GOURDS</h3>
+        <canvas id="gourd-icon" width="48" height="48"></canvas>
+        <p>Traditional gourds that can be dried and used as containers and utensils.</p>
+        <p class="seed-count">Available: 10 seeds</p>
+    </div>
+
+    <div class="menu">
+        <button id="seed-back-button">Return to Introduction</button>
+    </div>
+
+</section>
+
+<
+<section id="planting-screen" hidden>
+
+    <h2>MARCH - PREPARING YOUR GARDEN</h2>
+
+    <p class="description">
+        Before planting your seeds, visit the supply store.
+        Spend wisely. You may need your remaining funds later.
+    </p>
+
+    <div class="stats-grid">
+        <div class="stat">
+            <span>Available Funds</span>
+            <strong id="store-money">$100</strong>
+        </div>
+        <div class="stat">
+            <span>Water Supply</span>
+            <strong id="store-water">100 gal</strong>
+        </div>
+    </div>
+
+    <div id="store-items"></div>
+
+    <p id="store-message" class="game-message"></p>
+
+    <div class="menu">
+        <button id="finish-shopping">
+            Finish Shopping
+        </button>
+
+        <button id="planting-back-button">
+            Return to Introduction
+        </button>
+    </div>
+
+</section>
+
+<section id="crop-selection-screen" hidden>
+
+    <h2>APRIL - PLANTING SEASON</h2>
+
+    <p class="description">
+        Choose which heirloom seeds to plant.
+        Seeds you do not plant will remain in storage.
+    </p>
+
+    <div id="crop-options"></div>
+
+    <p id="planting-message" class="game-message"></p>
+
+    <div class="menu">
+        <button id="finish-planting">
+            Begin Growing Season
+        </button>
+    </div>
+
+</section>
+
+<section id="growing-screen" hidden>
+
+    <h2 id="current-month">MAY</h2>
+
+    <canvas id="growing-farm" width="320" height="160"></canvas>
+
+    <div class="stats-grid">
+        <div class="stat">
+            <span>Funds</span>
+            <strong id="game-money">$100</strong>
+        </div>
+
+        <div class="stat">
+            <span>Water</span>
+            <strong id="game-water">100 gal</strong>
+        </div>
+
+        <div class="stat">
+            <span>Crop Health</span>
+            <strong id="game-health">100%</strong>
+        </div>
+
+        <div class="stat">
+            <span>Seeds in Storage</span>
+            <strong id="game-seeds">0</strong>
+        </div>
+    </div>
+
+    <div class="story-box">
+        <p id="season-description"></p>
+    </div>
+
+    <div class="menu">
+        <button id="continue-season">
+            1. Continue Growing Season
+        </button>
+
+        <button id="inventory-button">
+            2. Check Inventory
+        </button>
+
+        <button id="water-button">
+            3. Water Your Crops
+        </button>
+
+        <button id="growing-store-button">
+            4. Purchase Supplies
+        </button>
+    </div>
+
+    <p id="growing-message" class="game-message"></p>
+
+</section>
+
+<section id="inventory-screen" hidden>
+
+    <h2>YOUR INVENTORY</h2>
+
+    <div id="inventory-list"></div>
+
+    <div class="menu">
+        <button id="inventory-back">
+            Return to Garden
+        </button>
+    </div>
+
+</section>
+
+
+
+    </main>
+
+    <script src="game.js"></script>
+</body>
+</html>
