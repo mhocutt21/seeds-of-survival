@@ -1,4 +1,3 @@
-
 const canvas = document.getElementById("farm");
 const ctx = canvas.getContext("2d");
 
@@ -100,13 +99,28 @@ document.getElementById("back-button").addEventListener("click", () => {
 });
 
 document.getElementById("instructions-button").addEventListener("click", () => {
-    alert("Plant, grow, harvest, and preserve Cherokee heirloom seeds. Manage your resources and make decisions to protect your crops.");
+    alert(
+        "HOW TO PLAY\n\n" +
+        "1. Purchase supplies for your garden.\n\n" +
+        "2. Choose which heirloom seeds to plant and which to keep in storage.\n\n" +
+        "3. Manage your money, water, and crop health throughout the growing season.\n\n" +
+        "4. Protect your crops from weather, pests, and unwanted cross-pollination.\n\n" +
+        "5. Harvest your crops in September and preserve seeds for future generations.\n\n" +
+        "Your goal is to preserve all three heirloom varieties while maintaining crop health and seed purity."
+    );
 });
 
 document.getElementById("about-button").addEventListener("click", () => {
-    alert("Seeds of Survival is an educational game inspired by the Cherokee Nation Seed Bank and the importance of preserving plant biodiversity.");
+    alert(
+        "SEEDS OF SURVIVAL\n\n" +
+        "Created by Macie Hocutt\n" +
+        "Oklahoma State University\n" +
+        "PBIO 3263 - Plants and People\n\n" +
+        "This educational game was inspired by research into the Cherokee Nation Seed Bank and the importance of preserving heirloom seeds, agricultural heritage, and plant biodiversity.\n\n" +
+        "The gameplay demonstrates some of the challenges involved in growing and preserving traditional crops.\n\n" +
+        "Game statistics and event probabilities are simplified for educational purposes."
+    );
 });
-
 
 // Additional game screens
 
@@ -208,6 +222,10 @@ const player = {
     netting: 0,
     month: 0,
     watered: false,
+    weather: "normal",
+    purity: 100,
+    isolation: 0,
+    harvested: false,
 
     crops: {
         corn: {
@@ -259,6 +277,8 @@ const supplies = [
     }
 ];
 
+const initialPlayer = JSON.stringify(player);
+supplies.push({name: "Pollination Protection", description: "Plan isolation from nearby compatible varieties to reduce unwanted crossing.", price: 20, key: "isolation", amount: 1});
 let shoppingDuringSeason = false;
 
 // ==============================
@@ -312,6 +332,7 @@ function buySupply(index) {
     }
 
     player.money -= item.price;
+    playSound("purchase");
     player[item.key] += item.amount;
 
     message.textContent =
@@ -418,6 +439,7 @@ function changePlanting(key, amount) {
     if (amount === 1 && crop.seeds > 0) {
         crop.seeds--;
         crop.planted++;
+        playSound("plant");
     }
 
     if (amount === -1 && crop.planted > 0) {
@@ -496,6 +518,8 @@ function renderGrowingScreen() {
     document.getElementById("water-button").disabled =
         player.water < 10 || player.watered;
 
+    document.getElementById("purity-value").textContent = player.purity + "%";
+    document.getElementById("continue-season").textContent = player.month === months.length - 1 ? "1. Harvest Your Crops" : "1. Continue Growing Season";
     const farmCanvas =
         document.getElementById("growing-farm");
 
@@ -504,7 +528,7 @@ function renderGrowingScreen() {
 
     farmContext.imageSmoothingEnabled = false;
 
-    farmContext.drawImage(canvas, 0, 0);
+    drawGrowingFarm(farmContext);
 
     showScreen(
         document.getElementById("growing-screen")
@@ -516,6 +540,7 @@ document.getElementById("water-button")
 
         if (player.water >= 10 && !player.watered) {
             player.water -= 10;
+            playSound("water");
             player.health = Math.min(100, player.health + 10);
             player.watered = true;
 
@@ -535,8 +560,7 @@ document.getElementById("continue-season")
     .addEventListener("click", () => {
 
         if (player.month >= months.length - 1) {
-            document.getElementById("growing-message")
-                .textContent = "Harvest season has arrived!";
+            harvestGarden();
 
             return;
         }
@@ -551,12 +575,16 @@ document.getElementById("continue-season")
         }
 
         player.month++;
+        playSound("nextMonth");
         player.watered = false;
 
-        document.getElementById("growing-message")
-            .textContent = "";
-
+        const eventMessage = randomEvent() + pollinationEvent();
+        
         renderGrowingScreen();
+        
+        document.getElementById("growing-message")
+            .textContent = eventMessage;
+
     });
 
 // ==============================
@@ -573,6 +601,8 @@ function renderInventory() {
             <p>Gardening Tools: ${player.tools}</p>
             <p>Compost: ${player.compost}</p>
             <p>Protective Netting: ${player.netting}</p>
+            <p>Seed Purity: ${player.purity}%</p>
+            <p>Pollination Protection: ${player.isolation > 0 ? "Yes" : "No"}</p>
         </div>
     `;
 
@@ -596,3 +626,228 @@ document.getElementById("inventory-button")
 
 document.getElementById("inventory-back")
     .addEventListener("click", renderGrowingScreen);
+
+
+// ==============================
+// RANDOM SEASONAL EVENTS
+// ==============================
+
+function randomEvent() {
+
+    const event = Math.floor(Math.random() * 7);
+    let message = "";
+    player.weather = ({0: "drought", 2: "storm", 4: "rain", 5: "sunny"})[event] || "normal";
+
+    switch (event) {
+
+        case 0:
+            player.water = Math.max(0, player.water - 20);
+
+            message = "DROUGHT: Your garden lost 20 gallons of water.";
+
+            playSound("warning");
+            break;
+
+        case 1:
+            if (player.netting > 0) {
+                message = "PESTS: Your protective netting helped protect your crops.";
+            } else {
+                player.health -= 15;
+                message = "PESTS: Insects damaged your crops. Lost 15% health.";
+                playSound("damage");
+            }
+            break;
+
+        case 2:
+            if (player.tools > 0) {
+                message = "STORM: Your gardening tools helped you repair the damage.";
+            } else {
+                player.health -= 10;
+                message = "STORM: Severe weather damaged your garden.";
+                playSound("damage");
+            }
+            break;
+
+        case 3:
+            if (player.compost > 0) {
+                player.compost--;
+                player.health += 10;
+                message = "POOR SOIL: Your compost improved the soil and crop health.";
+            } else {
+                player.health -= 10;
+                message = "POOR SOIL: Your crops are struggling to grow.";
+                playSound("damage");
+            }
+            break;
+
+        case 4:
+            player.water += 20;
+            message = "RAINFALL: Your water supply increased by 20 gallons.";
+            playSound("water");
+            break;
+
+        case 5:
+            player.health += 10;
+            message = "GOOD WEATHER: Your crops are thriving!";
+            playSound("harvest");
+            break;
+
+        case 6:
+            message = "CALM MONTH: Your garden continues to grow.";
+            break;
+    }
+
+    player.health = Math.max(0, Math.min(100, player.health));
+
+    return message;
+}
+
+
+// ==============================
+// DYNAMIC FARM GRAPHICS
+// ==============================
+
+function drawGrowingFarm(g) {
+    const stage = player.month + 1;
+    const weather = player.weather;
+    const dry = weather === "drought";
+    const wet = weather === "rain" || weather === "storm";
+    const storm = weather === "storm";
+    const weak = player.health < 60;
+    const leaf = weak || dry ? "#a39a4d" : "#769b40";
+    const stem = weak || dry ? "#8d7946" : "#a1b54c";
+    function r(x, y, w, h, color) {
+        g.fillStyle = color;
+        g.fillRect(x, y, w, h);
+    }
+
+    const skies = ["#172b28", "#29443b", "#35524a", "#374d42", "#665944"];
+    r(0, 0, 320, 160, storm ? "#283038" : wet ? "#465d65" : dry ? "#b39a67" : skies[player.month]);
+    if (!wet) r(264, 16, 24, 24, "#e4c36a");
+    for (let i = 0; i < 4; i++) {
+        for (let j = 0; j < 8; j++) {
+            r(i * 90 + j * 5, 84 - j * 5, 80 - j * 10, 5, "#354e35");
+        }
+    }
+    r(0, 89, 320, 71, dry ? "#8d7946" : stage === 5 ? "#82753c" : "#536b32");
+
+    // One garden row for each variety; up to ten plants per row.
+    const types = ["corn", "beans", "gourds"];
+    types.forEach((type, row) => {
+        const y = 111 + row * 17;
+        r(10, y - 4, 205, 12, dry ? "#a58a57" : "#805b38");
+        for (let i = 0; i < player.crops[type].planted; i++) {
+            const x = 17 + i * 20;
+            if (type === "corn") {
+                const h = 3 + stage * 3;
+                r(x, y - h, 3, h + 2, stem);
+                r(x - 4, y - h + 2, 4, 3, leaf);
+                if (stage >= 2) r(x + 3, y - 5, 5, 3, leaf);
+                if (stage >= 4) r(x + 3, y - h + 1, 4, 7, "#dfbf58");
+            } else if (type === "beans") {
+                const h = 3 + stage * 2;
+                if (stage >= 2) r(x + 2, y - h - 3, 2, h + 5, "#b89a70");
+                r(x, y - h, 2, h + 2, stem);
+                r(x - 4, y - h, 5, 3, leaf);
+                if (stage >= 3) r(x + 3, y - 6, 5, 4, leaf);
+                if (stage >= 4) r(x + 4, y - 2, 2, 5, "#302b29");
+            } else {
+                r(x, y - 2, 3 + stage * 2, 2, stem);
+                r(x - 3, y - 5, 6, 4, leaf);
+                if (stage >= 3) r(x + 4, y - 5, 6, 4, leaf);
+                if (stage >= 4) {
+                    r(x + 5, y - 2, 3, 5, "#bda65f");
+                    r(x + 3, y + 2, 7, 4, "#cbb574");
+                }
+            }
+        }
+    });
+
+    // Original seed storage building and fence.
+    r(235, 78, 65, 48, "#a67c52");
+    for (let i = 0; i < 7; i++) r(225 + i * 6, 78 - i * 4, 85 - i * 12, 4, "#65452f");
+    r(260, 98, 16, 28, "#473424");
+    r(242, 88, 10, 10, "#e4ce86");
+    r(283, 88, 10, 10, "#e4ce86");
+    for (let i = 0; i < 8; i++) r(i * 42, 143, 4, 17, "#c1a477");
+    r(0, 147, 320, 3, "#c1a477");
+    r(0, 155, 320, 3, "#c1a477");
+
+    if (wet) {
+        for (let i = 0; i < 4; i++) {
+            const x = 12 + i * 78;
+            r(x, 14, 55, 12, storm ? "#59636a" : "#89999c");
+            r(x + 10, 8, 30, 8, storm ? "#59636a" : "#89999c");
+        }
+        for (let i = 0; i < 55; i++) {
+            const x = (i * 47 + 9) % 320;
+            const y = 30 + (i * 23) % 113;
+            r(x, y, 1, 5, "#91b6c8");
+        }
+        if (storm) {
+            r(270, 25, 5, 12, "#efce71");
+            r(262, 35, 13, 4, "#efce71");
+            r(262, 39, 5, 12, "#efce71");
+        }
+    }
+}
+
+
+// SEED PRESERVATION AND HARVEST
+// These values are simplified game mechanics, not agricultural yield estimates.
+const purityStat = document.createElement("div");
+purityStat.className = "stat";
+purityStat.innerHTML = '<span>Seed Purity</span><strong id="purity-value">100%</strong>';
+document.querySelector("#growing-screen .stats-grid").appendChild(purityStat);
+
+const resultsScreen = document.createElement("section");
+resultsScreen.id = "results-screen";
+resultsScreen.hidden = true;
+resultsScreen.innerHTML = `<h2>HARVEST RESULTS</h2>
+<div id="harvest-results" class="story-box"></div>
+<div class="menu"><button id="play-again">Play Again</button></div>`;
+document.getElementById("game-container").appendChild(resultsScreen);
+
+function pollinationEvent() {
+    if (player.month !== 2 && player.month !== 3) return "";
+    if (player.crops.corn.planted + player.crops.gourds.planted === 0) return "";
+    if (Math.random() >= 0.65) return "";
+    if (player.isolation > 0) return " POLLINATION: Your isolation plan reduced the risk of unwanted crossing.";
+    player.purity = Math.max(0, player.purity - 20);
+    playSound("warning");
+    return " POLLINATION: Nearby compatible varieties may have crossed with your crops. Estimated seed purity fell by 20 points. Isolation helps preserve heirloom traits.";
+}
+
+function harvestGarden() {
+    if (player.harvested) return;
+    player.harvested = true;
+    let harvested = 0;
+    let preserved = 0;
+    let varieties = 0;
+    let rows = "";
+    Object.entries(player.crops).forEach(([key, crop]) => {
+        const yieldCount = Math.floor(crop.planted * 5 * player.health / 100);
+        const saved = Math.floor(yieldCount * (key === "beans" ? 1 : player.purity / 100));
+        harvested += yieldCount;
+        preserved += saved;
+        if (crop.seeds + saved > 0) varieties++;
+        crop.seeds += saved;
+        rows += `<p>${crop.name}: ${yieldCount} harvested, ${saved} suitable for preservation, ${crop.seeds} in storage.</p>`;
+    });
+    const score = Math.round((player.health + player.purity + Math.min(100, totalStoredSeeds() / 60 * 100)) / 3);
+    const ending = preserved === 0 ? "DIFFICULT SEASON" : score >= 85 && varieties === 3 ? "SEED GUARDIAN" : score >= 60 ? "SUCCESSFUL GARDENER" : "A CHALLENGING HARVEST";
+    document.getElementById("harvest-results").innerHTML = `<h3>${ending}</h3>
+    <p>Final score: ${score}/100</p><p>Crop health: ${player.health}%</p><p>Estimated seed purity: ${player.purity}%</p>
+    <p>Seeds harvested: ${harvested}</p><p>New seeds preserved: ${preserved}</p><p>Total seeds in storage: ${totalStoredSeeds()}</p><p>Varieties retained: ${varieties}/3</p>${rows}
+    <p>Seed banks help protect plant diversity and preserve agricultural heritage for future generations. In real gardens, seed selection, isolation, drying, and storage require careful planning.</p>
+    <p>Game scores and seed yields are simplified estimates for educational gameplay.</p>`;
+    playSound(preserved > 0 ? "victory" : "warning");
+    showScreen(resultsScreen);
+}
+
+document.getElementById("play-again").addEventListener("click", () => {
+    Object.assign(player, JSON.parse(initialPlayer));
+    shoppingDuringSeason = false;
+    ["growing-message", "planting-message", "store-message"].forEach(id => document.getElementById(id).textContent = "");
+    showScreen(titleScreen);
+});

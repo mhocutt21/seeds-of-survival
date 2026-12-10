@@ -257,3 +257,365 @@ button:disabled:hover {
         grid-template-columns: repeat(2, 1fr);
     }
 }
+
+
+/* Sound controls */
+
+.game-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 15px;
+}
+
+#sound-toggle {
+    font-size: 8px;
+    padding: 10px 12px;
+    color: #a1b54c;
+    border: 1px solid #65794a;
+}
+
+#sound-toggle:hover {
+    background: #65794a;
+    color: #080c08;
+}
+
+
+/* Seasonal event messages */
+
+#growing-message:not(:empty) {
+    background: #202b1c;
+    border: 2px dashed #bda65f;
+    color: #e4ce86;
+    padding: 18px;
+    margin: 20px 0;
+    font-size: 10px;
+    line-height: 2;
+}
+
+#growing-message:empty {
+    display: none;
+}
+
+
+/* ==============================
+   COMPACT GAME LAYOUT
+   ============================== */
+
+body {
+    padding: 12px;
+    align-items: flex-start;
+}
+
+#game-container {
+    max-width: 1150px;
+    padding: 20px;
+    margin: auto;
+}
+
+h1 {
+    margin: 10px 0;
+}
+
+h2 {
+    margin: 8px 0 18px;
+}
+
+h3 {
+    margin: 10px 0;
+}
+
+.subtitle {
+    margin-bottom: 18px;
+}
+
+.game-toolbar {
+    margin-bottom: 5px;
+}
+
+.menu {
+    gap: 10px;
+    margin: 18px auto;
+}
+
+button {
+    padding: 12px;
+    font-size: 10px;
+}
+
+.story-box {
+    padding: 10px;
+    margin: 10px 0;
+}
+
+.story-box p,
+.description {
+    line-height: 2;
+}
+
+.stats-grid {
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.stat {
+    padding: 14px 8px;
+    gap: 10px;
+}
+
+.footer {
+    margin-top: 15px;
+}
+
+
+/* Growing season layout */
+
+#growing-screen:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-areas:
+        "month month"
+        "stats stats"
+        "farm actions"
+        "story actions"
+        "event event";
+    gap: 14px;
+    align-items: start;
+}
+
+#current-month {
+    grid-area: month;
+    margin: 0;
+}
+
+#growing-farm {
+    grid-area: farm;
+    width: 100%;
+    max-width: none;
+    display: block;
+}
+
+#growing-screen .stats-grid {
+    grid-area: stats;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin: 0;
+}
+
+#growing-screen .stat {
+    padding: 12px 6px;
+    gap: 10px;
+}
+
+#growing-screen .stat span {
+    font-size: 8px;
+    line-height: 1.8;
+}
+
+#growing-screen .stat strong {
+    font-size: 14px;
+}
+
+#growing-screen .story-box {
+    grid-area: story;
+    margin: 0;
+    padding: 5px;
+}
+
+#growing-screen .story-box p {
+    margin: 0;
+    font-size: 10px;
+    line-height: 2;
+}
+
+#growing-screen .menu {
+    grid-area: actions;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    gap: 12px;
+}
+
+#growing-screen .menu button {
+    width: 100%;
+    min-height: 48px;
+    font-size: 10px;
+    padding: 14px;
+}
+
+#continue-season:not(:disabled) {
+    background: #354e35;
+    border-color: #a1b54c;
+}
+
+#continue-season:not(:disabled):hover {
+    background: #a1b54c;
+    color: #080c08;
+}
+
+#growing-message:not(:empty) {
+    grid-area: event;
+    margin: 0;
+    padding: 12px;
+    text-align: left;
+    line-height: 2;
+}
+
+
+/* Compact supply store */
+
+#store-items {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.shop-item {
+    margin: 0;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+}
+
+.shop-item button {
+    margin-top: auto;
+}
+
+.shop-item p {
+    margin: 8px 0;
+}
+
+
+/* Compact crop selection */
+
+#crop-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.crop-option {
+    margin: 0;
+    padding: 14px;
+    text-align: center;
+}
+
+.quantity-control {
+    gap: 12px;
+    margin: 12px 0;
+}
+
+
+/* Compact inventory */
+
+#inventory-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.inventory-item {
+    margin: 0;
+    padding: 14px;
+}
+
+
+/* Heirloom seed information */
+
+#seed-screen:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+#seed-screen > h2,
+#seed-screen > .description,
+#seed-screen > .menu {
+    grid-column: 1 / -1;
+}
+
+.seed-card {
+    margin: 0;
+    padding: 14px;
+}
+
+.seed-card canvas {
+    width: 80px;
+    height: 80px;
+}
+
+
+/* Tablet layout */
+
+@media (max-width: 850px) {
+
+    #game-container {
+        padding: 15px;
+    }
+
+    #store-items {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #growing-screen .stat strong {
+        font-size: 11px;
+    }
+
+    #growing-screen .menu button {
+        font-size: 9px;
+        padding: 10px;
+    }
+}
+
+
+/* Mobile layout */
+
+@media (max-width: 650px) {
+
+    body {
+        padding: 8px;
+    }
+
+    #game-container {
+        padding: 12px;
+        border-width: 2px;
+    }
+
+    #growing-screen:not([hidden]) {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "month"
+            "stats"
+            "farm"
+            "story"
+            "event"
+            "actions";
+        gap: 12px;
+    }
+
+    #growing-screen .stats-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    #growing-screen .stat strong {
+        font-size: 11px;
+    }
+
+    #growing-screen .menu {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #store-items,
+    #crop-options,
+    #inventory-list,
+    #seed-screen:not([hidden]) {
+        grid-template-columns: 1fr;
+    }
+
+    .quantity-control {
+        gap: 20px;
+    }
+
+    h2 {
+        font-size: 15px;
+    }
+}
